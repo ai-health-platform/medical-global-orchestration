@@ -24,6 +24,6 @@ Les quatre exemples déclarent DJANGO_SECRET_KEY, DJANGO_DEBUG et DJANGO_ALLOWED
 
 - M4 orchestrator/clients.py envoie Authorization avec le schéma Bearer. M1 et M2 lisent exclusivement X-Internal-Token dans core/middleware.py. tests/test_resilience.py et tests/test_simulators_contract.py dans M4 entérinent le mauvais en-tête. Reproduire avec des requêtes interceptées pour les deux cibles avant correction.
 - M4 requiert request_id, intent et message. La limite documentée de request_id est de 255 caractères pour M4 contre 100 pour M1. Le format req-xxxxxxxx tient dans les deux. M4 renvoie un champ service et une enveloppe imbriquée. Vérifier leur filtrage par M3.
-- M3 webapp/services/intent_classifier.py exige GROQ_API_KEY, absente du modèle de configuration. Le prompt mentionne encore image_generation et définit general_question autour de la plateforme. M2 en mode stub ne remplace pas ce classificateur. Aucun appel à un modèle distant n’est nécessaire aux tests isolés.
-- M4 documente encore image_generation et des intentions supplémentaires. Ne pas ajouter de route. La table par défaut déclare les trois routes attendues.
+- M3 webapp/services/intent_classifier.py exige GROQ_API_KEY, absente du modèle de configuration. Le prompt mentionne encore une intention abandonnée et définit general_question autour de la plateforme. M2 en mode stub ne remplace pas ce classificateur. Aucun appel à un modèle distant n’est nécessaire aux tests isolés.
+- M4 documente encore une intention abandonnée et des intentions supplémentaires. Ne pas ajouter de route. La table par défaut déclare les trois routes attendues.
 - M2 utilise les cas de test en l’absence de DIAG_DATA_FILE. Ne fournir aucun dossier patient.

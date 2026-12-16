@@ -1,0 +1,32 @@
+services:
+  db:
+    profiles: [real]
+  m1:
+    profiles: [real]
+  m2:
+    profiles: [real]
+  sim1:
+    build: ../medical_backend_orchestrator_M4
+    networks: [appointments]
+    environment:
+      M1_INTERNAL_TOKEN: ${TOKEN_41:?}
+    command: ["python","-c","from simulators.m1_sim import M1Handler,HTTPServer; HTTPServer(('0.0.0.0',8001),M1Handler).serve_forever()"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 5s
+  sim2:
+    build: ../medical_backend_orchestrator_M4
+    networks: [knowledge]
+    environment:
+      M2_INTERNAL_TOKEN: ${TOKEN_42:?}
+    command: ["python","-c","from simulators.m2_sim import M2Handler,HTTPServer; HTTPServer(('0.0.0.0',8002),M2Handler).serve_forever()"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8002/health')"]
+      interval: 5s
+  m4:
+    depends_on: !override
+      sim1: {condition: service_healthy}
+      sim2: {condition: service_healthy}
+    environment:
+      M1_BASE_URL: http://sim1:8001
+      M2_BASE_URL: http://sim2:8002
