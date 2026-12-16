@@ -1,0 +1,38 @@
+[m1-verbose.log]
+Ran 76 tests in 3.963s
+OK (skipped=1)
+
+[m2-test.log]
+Ran 182 tests in 7.680s
+OK
+
+[m3-uvtest.log]
+Ran 19 tests in 0.083s
+OK
+
+[m4-docker-test.log]
+Ran 97 tests in 0.605s
+OK
+
+[m4-uvtest.log]
+Ran 97 tests in 0.651s
+FAILED (failures=19)
+
+[m4-ci-test.log]
+Ran 97 tests in 0.654s
+OK
+
+[m1-final.log]
+#10 exporting manifest sha256:2bb72553cfd61444d7aabc503f434c23711d051a31e3ff283b1dd87142cc45c3 0.0s done
+#10 naming to docker.io/library/integration-m1:latest done
+
+[m2-build.log]
+#11 exporting manifest sha256:1d224a23e7f295a374d4f61d8cccc0f57555fdc5fb91f7425aadbbb98781e87b done
+#11 naming to docker.io/library/integration-m2:latest done
+
+[m3-build.log]
+ERROR: failed to build: failed to run Build function: file with no instructions
+
+[m4-early.log]
+#12 exporting manifest sha256:04a41b549d78590a4b088ce8e99db29ef4c11b4fdf8b40f59e53b30bc45de9ef 0.0s done
+#12 naming to docker.io/library/integration-m4:latest done
