@@ -16,6 +16,15 @@ python scripts/validate.py
 
 La pile reste active à la fin. Ne pas utiliser avec des données personnelles. Le classificateur et le générateur utilisent des doublures locales déterministes. La plateforme ne donne aucun avis médical validé.
 
+## Réponses générales avec Ollama local
+
+Après le démarrage standard, si Docker Desktop et Ollama sont installés sur le même PC avec llama3.1:latest déjà disponible, exécuter
+
+    python scripts/ollama.py
+    python e2e/local_model.py
+
+La première commande préchauffe le modèle et recrée uniquement M2 avec la surcharge docker-compose.ollama.yml. La seconde vérifie trois réponses distinctes et le repli hors domaine. Ce mode donne un accès réseau sortant supplémentaire à M2, sans publier de port. Il utilise uniquement le serveur Ollama de l’hôte pour la génération. Utiliser exclusivement des données fictives. Les réponses ne sont pas validées médicalement. En cas de démarrage lent après une période inactive, relancer le préchauffage. Pour revenir au mode hors ligne déterministe, exécuter docker compose up -d --no-deps --wait m2 avec la configuration par défaut. scripts/validate.py utilise également cette configuration.
+
 - [Architecture et configuration](docs/architecture.md)
 - [Procédures de test et dépannage](docs/runbook.md)
 - [Rapport et preuves](docs/rapport-integration.md)

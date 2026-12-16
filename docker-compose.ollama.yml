@@ -1,0 +1,14 @@
+# Option Docker Desktop. Seul M2 dispose d'un accès sortant pour joindre Ollama.
+services:
+  m2:
+    networks: [knowledge, local_model]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      LLM_BACKEND: openai_compatible
+      LLM_BASE_URL: http://host.docker.internal:11434/v1
+      LLM_MODEL: ${OLLAMA_MODEL:-llama3.1:latest}
+      LLM_MAX_TOKENS: "80"
+      LLM_TIMEOUT_S: "17"
+networks:
+  local_model: {}
