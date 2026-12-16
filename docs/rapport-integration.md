@@ -53,6 +53,12 @@ Le contrôle de confidentialité couvre les fichiers de travail non ignorés, le
 
 Les premières constructions sur les runners ont rencontré des réponses Docker Hub 401 et 429. Les PR des services modifiés utilisent un miroir public pour Python en CI. Les nouvelles exécutions GitHub Actions des services ont réussi, tests et construction inclus ([M2](https://github.com/ai-health-platform/medical_knowledge_service_M2/actions/runs/49899185531), [M3](https://github.com/ai-health-platform/medical-platform-M3/actions/runs/49899216085), [M4](https://github.com/ai-health-platform/medical_backend_orchestrator_M4/actions/runs/49899224640)). Le démarrage local garde la base habituelle. La CI inter-dépôts requiert la lecture des quatre dépôts privés. Aucun secret GitHub n’a été modifié.
 
+## Exécution finale et décision restante
+
+La commande complète `py -3.12 -B scripts/validate.py` a terminé avec le code 0 après la mise à jour des Dockerfiles. Le second contrôle de latence a produit 28,015 s pour M2 et 5,031 s pour M1. Les cinq conteneurs sont revenus à healthy, avec une réponse HTTP 200 sur le dernier test de fumée. Voir la fin des [preuves locales](preuves-e2e.txt).
+
+Sur [GitHub Actions M5](https://github.com/ai-health-platform/medical-global-orchestration/actions/runs/49899594210), le job contracts a réussi. Le job integration a échoué avant le clonage car MEDICAL_REPOS_READ est absent. Aucun test global n’a donc été exécuté sur le runner. Le jeton GitHub fourni par défaut à ce dépôt ne suffit pas pour les quatre autres dépôts privés. Recommandation soumise au responsable de l’organisation, autoriser M5 à lire seulement le contenu de M1 à M4 via un secret Actions limité à M5. L’autre option est de conserver la validation globale locale. Ne pas transmettre d’identifiant dans une conversation ou dans une PR.
+
 ## Relance et ordre de fusion proposé
 
 Depuis la branche integration/plateforme de M5, lancer `python scripts/up.py` ou, pour la qualification complète, `python scripts/validate.py`. Sur Windows, remplacer python par py -3.12. Cette dernière commande arrête brièvement M1 et M2 à tour de rôle. Ne l’utiliser que pour la démonstration.
