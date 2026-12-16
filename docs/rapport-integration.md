@@ -1,6 +1,18 @@
 # Rapport d’intégration du 16 décembre 2026
 
-## Résultat
+## Suivi après audit fonctionnel
+
+Les chiffres des sections suivantes décrivent la validation initiale. Après audit, 185 tests Django M2, 29 tests Django M3 et deux tests JavaScript du formulaire ont réussi localement. M1 et M4 restent aux révisions précédentes. Les scénarios de référence ont été étendus dans e2e/scenarios.py.
+
+- M3 f9b6245 transmet les formulations thoraciques à M2 avant de considérer les mots consultation ou rendez-vous. Le moteur M2 détermine seul le résultat. Les préfixes « Que faire ? » et « Je voudrais une consultation » donnent désormais emergency sur le cas synthétique de référence (req-a4c3db2f et req-da3126f5).
+- Les demandes de modification, annulation et refus testées donnent clarification et laissent une trace uniquement dans M3 (req-36e52e1b, req-1e8c6fbe et req-a4f95d69). Aucune opération d’annulation n’a été ajoutée. Les tests ne couvrent pas toutes les formulations possibles.
+- Le formulaire conserve la demande incomplète en mémoire. Un complément reconnu reconstitue le brouillon dans la zone de saisie. La personne doit le relire puis le renvoyer. Le bouton « Compléter ma demande » permet aussi de reprendre le texte. L’API JSON reste sans mémoire de conversation pour la prise de rendez-vous.
+- M2 4afa509 normalise les formes du verbe tousser pour la recherche. Les deux formulations testées sans accent et avec le verbe tousser donnent une question de suivi (req-58a91b01 et req-8f97f65b).
+- La suggestion générale propose directement un exemple de question. Le mode stub conserve son texte fixe pour la CI. Le mode local facultatif décrit dans le README utilise Ollama et écarte toute génération interrompue. Après préchauffage, les trois réponses de test étaient distinctes en 8,500 s, 8,765 s et 6,922 s. Le repli hors domaine a pris 0,016 s. Aucun jugement clinique sur les réponses. Le premier chargement à froid a dépassé le délai normal. La surcharge ajoute un réseau sortant à M2 pendant la démonstration locale.
+
+La relance complète a réussi après une nouvelle tentative de téléchargement Docker. Les 37 assertions Newman sont passées. Les contrôles de panne sont restés conformes. Les suites distantes [M2](https://github.com/ai-health-platform/medical_knowledge_service_M2/actions/runs/49910952126) et [M3](https://github.com/ai-health-platform/medical-platform-M3/actions/runs/49910985252) ont réussi. Le décompte PostgreSQL est resté à 689 entre les vérifications avant et après la dernière qualification. Les deux réservations fictives erronées de l’audit initial ne sont pas supprimées. Les cinq conteneurs sont revenus à healthy avec Ollama local actif et la dernière requête générale a reçu HTTP 200 en 10,046 s. [Preuves après audit](preuves-apres-audit.txt).
+
+## Résultat initial
 
 Les six parcours, la variante 1b, les contrôles de panne et Newman ont réussi sur la pile locale. Les quatre images applicatives sont construites. PostgreSQL et les quatre conteneurs sont sains après restauration. Seul 127.0.0.1:8003 publie un port. Les essais portent sur des données synthétiques et les modes stub du classificateur et du générateur. Le diagnostic utilise le moteur de M2.
 

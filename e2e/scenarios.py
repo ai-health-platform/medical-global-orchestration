@@ -101,6 +101,15 @@ def run():
     assert send(CHEST,kind="diagnosis")["state"]=="emergency"
     send("Bonjour",kind="clarification")
     print("5/6 OK")
+    for prefix in ("Que faire ? ", "Je voudrais une consultation, "):
+        assert send(prefix+CHEST,kind="diagnosis")["state"]=="emergency"
+    for text in ("J'ai de la fievre","Je tousse depuis 3 jours"):
+        assert send(text,kind="question")["state"]=="in_progress"
+    for phrase in ("Je voudrais annuler mon rendez-vous", "Je ne veux pas de rendez-vous",
+                   "Je voudrais déplacer ma consultation"):
+        send(phrase+" en cardiologie demain à 13h30 au nom de Test Gamma, contact gamma@example.invalid.",
+             kind="clarification")
+    print("Priorité, variantes et refus OK")
     trace()
 
 
