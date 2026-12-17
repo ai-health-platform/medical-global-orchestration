@@ -1,6 +1,11 @@
 name: Intégration
 on:
   workflow_dispatch:
+    inputs:
+      sources:
+        type: boolean
+        default: false
+        description: Also validate private source repositories
   push:
     branches: [main, integration/plateforme]
   pull_request:
@@ -32,7 +37,35 @@ jobs:
           docker compose --env-file .env.example config -q
           docker compose --env-file .env.example -f docker-compose.yml -f docker-compose.ollama.yml config -q
           docker compose --env-file .env.example -f docker-compose.yml -f docker-compose.sim.yml config -q
+          docker compose --env-file .env.example -f docker-compose.yml -f docker-compose.ghcr.yml config -q
+  registry:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: {contents: read, packages: read}
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.ghcr.yml
+      GHCR_CHANNEL: ${{ github.ref == 'refs/heads/main' && 'main' || 'integration' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - run: python scripts/up.py --ghcr
+      - run: python e2e/scenarios.py
+      - run: python e2e/faults.py
+      - run: python scripts/newman.py
+      - run: python scripts/smoke.py
+      - if: always()
+        run: |
+          docker logout ghcr.io
+          if [ -f .env ]; then docker compose down; fi
   integration:
+    if: github.event_name == 'workflow_dispatch' && inputs.sources
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

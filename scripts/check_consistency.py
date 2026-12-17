@@ -7,14 +7,19 @@ ROOT = Path(__file__).resolve().parents[1]
 REPOS = ["medical_appointment_M1","medical_knowledge_service_M2","medical-platform-M3","medical_backend_orchestrator_M4"]
 
 
-def check():
+def check(registry=False):
     os.chdir(ROOT)
-    for i, repo in enumerate(REPOS,1):
+    for i, repo in enumerate([] if registry else REPOS,1):
         source = ROOT.parent / repo / "docs/openapi.yaml"
         snapshot = ROOT / f"contracts/m{i}/openapi.yaml"
         assert source.read_text(encoding="utf-8-sig") == snapshot.read_text(encoding="utf-8-sig"), repo
     cfg = json.loads(subprocess.check_output(["docker","compose","config","--format","json"]))
     services = cfg["services"]
+    if registry:
+        for i, repo in enumerate(REPOS,1):
+            service = services[f"m{i}"]
+            assert "build" not in service
+            assert service["image"].startswith("ghcr.io/ai-health-platform/"+repo.lower()+":")
     assert set(services)=={"m1","m2","m3","m4","db"}
     assert [s for s,v in services.items() if v.get("ports")]==["m3"]
     port, = services["m3"]["ports"]
@@ -38,7 +43,7 @@ def check():
     assert not set(services["m1"]["networks"]).intersection(services["m2"]["networks"])
     assert float(env["m3"]["M4_TIMEOUT_S"])==30
     assert [float(env["m4"][k+"_TIMEOUT_S"]) for k in ("M1","M2_DIAGNOSIS","M2_GENERAL")]==[5,10,20]
-    print("OK contracts, hosts, links, ports, timeouts, networks")
+    print("OK hosts, links, ports, timeouts, networks")
 
 
 if __name__=="__main__":

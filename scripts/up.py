@@ -1,6 +1,11 @@
 import os, secrets, subprocess, sys
 from check_consistency import ROOT, REPOS, check
 
+import argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--ghcr", action="store_true", help="Pull M1-M4 from GitHub Container Registry")
+args = parser.parse_args()
 os.chdir(ROOT)
 env = ROOT / ".env"
 if not env.exists():
@@ -9,6 +14,14 @@ if not env.exists():
             if line.startswith(("TOKEN_", "DJANGO_SECRET_", "DIAGNOSIS_STATE_SECRET=", "POSTGRES_PASSWORD=")):
                 line = line.split("=")[0]+"="+secrets.token_hex(32)
             print(line,file=f)
+if args.ghcr:
+    os.environ["COMPOSE_FILE"] = os.pathsep.join(["docker-compose.yml","docker-compose.ghcr.yml"])
+    check(registry=True)
+    subprocess.run(["docker","compose","pull","m1","m2","m3","m4"], check=True)
+    subprocess.run(["docker","compose","up","-d","--no-build","--wait","--wait-timeout","240"], check=True)
+    subprocess.run([sys.executable,"scripts/smoke.py"],check=True)
+    sys.exit(0)
+
 values = dict(line.split("=",1) for line in env.read_text().splitlines() if "=" in line and not line.startswith("#"))
 for i,repo in enumerate(REPOS,1):
     key = f"M{i}_REF"
