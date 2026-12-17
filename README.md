@@ -1,3 +1,13 @@
+## Démarrage depuis GitHub Container Registry
+
+Seul le dépôt M5 est nécessaire avec Docker Compose récent et Python 3.12. Après authentification Docker sur ghcr.io, lancer depuis M5
+
+```sh
+python scripts/up.py --ghcr
+```
+
+Voir [accès, versions et dépannage GHCR](docs/ghcr.md). Le mode utilise la même base et le même port que le lancement depuis les sources.
+
 # Intégration locale de la plateforme médicale
 
 Démonstration universitaire sur données fictives. Python 3.12, Git authentifié sur les quatre dépôts privés et Docker Compose récent avec prise en charge de !override sont nécessaires. Depuis ce dossier, exécuter
