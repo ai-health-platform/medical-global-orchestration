@@ -71,7 +71,7 @@ def run():
     params = dict(contact="test@example.invalid",patient_name="Patient fictif Test",doctor="Dr Demo 01")
     for slot in ("11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30"):
         params["preferred_time"] = slot
-        rid = "req-"+hashlib.sha256((str(datetime.date.today())+slot).encode()).hexdigest()[:8]
+        rid = "req-"+uuid.uuid4().hex[:8]  # unique par exécution : l'étape 6 doit voir un nouveau rendez-vous
         d = send(APPT,kind="appointment",rid=rid,parameters=params)
         if d["outcome"]=="confirmed":
             break
