@@ -82,6 +82,9 @@ services:
       M4_INTERNAL_TOKEN: ${TOKEN_34:?}
       M4_TIMEOUT_S: ${M4_TIMEOUT_S:-30}
       INTENT_BACKEND: ${INTENT_BACKEND:-stub}
+      M3_DEMO_USERNAME: ${M3_DEMO_USERNAME:-}
+      M3_DEMO_PASSWORD: ${M3_DEMO_PASSWORD:-}
+    volumes: [m3-accounts:/app/var]
     healthcheck:
       <<: *check
       test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8003/api/v1/health',timeout=3)"]
@@ -93,3 +96,4 @@ networks:
   storage: {internal: true}
 volumes:
   medical-data: {}
+  m3-accounts: {}

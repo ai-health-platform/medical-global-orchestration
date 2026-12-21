@@ -16,7 +16,7 @@ Démonstration universitaire sur données fictives. Python 3.12, Git authentifi�
 python scripts/up.py
 ```
 
-Sous Windows, utiliser `py -3.12 scripts/up.py`. Le script crée un fichier .env local s’il manque, clone les services absents à côté de M5, vérifie les références et les contrats, construit les conteneurs et contrôle leur santé. Ouvrir [Santé Assistant](http://127.0.0.1:8003/). Aucun autre port de la pile n’est publié.
+Sous Windows, utiliser `py -3.12 scripts/up.py`. Le script crée un fichier .env local s’il manque, clone les services absents à côté de M5, vérifie les références et les contrats, construit les conteneurs et contrôle leur santé. Ouvrir [Santé Assistant](http://127.0.0.1:8003/), puis créer un compte fictif sur la page d’inscription (ou utiliser M3_DEMO_USERNAME et M3_DEMO_PASSWORD s’ils sont renseignés dans .env). Les comptes de M3 sont conservés dans le volume m3-accounts. Aucun autre port de la pile n’est publié.
 
 Pour tout relancer, y compris les arrêts temporaires de M1 et M2 et la réservation fictive, exécuter **uniquement sur cette pile locale de test**
 
