@@ -140,6 +140,115 @@
           ]
         },
         {
+          "name": "Accès sans session",
+          "request": {
+            "method": "POST",
+            "url": "{{m3}}/api/v1/messages",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Request-ID",
+                "value": "req-abc12345"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"message\":\"Bonjour\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+                  "const b=pm.response.json();",
+                  "pm.test(\"Trace\",()=>pm.expect(b.request_id).to.equal(pm.response.headers.get(\"X-Request-ID\")));",
+                  "pm.test(\"Refus\",()=>pm.expect(b.error.code).to.equal(\"UNAUTHORIZED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Formulaire d'inscription",
+          "request": {
+            "method": "GET",
+            "url": "{{m3}}/inscription"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const m=pm.response.text().match(/name=\"csrfmiddlewaretoken\" value=\"([^\"]+)\"/);",
+                  "pm.test(\"Jeton CSRF\",()=>pm.expect(m).to.not.equal(null));",
+                  "pm.collectionVariables.set(\"csrf\",m[1]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Compte de test",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "url": "{{m3}}/inscription",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "csrfmiddlewaretoken",
+                  "value": "{{csrf}}"
+                },
+                {
+                  "key": "username",
+                  "value": "{{utilisateur}}"
+                },
+                {
+                  "key": "password1",
+                  "value": "{{motdepasse}}"
+                },
+                {
+                  "key": "password2",
+                  "value": "{{motdepasse}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"utilisateur\",\"newman-\"+Date.now().toString(36));",
+                  "pm.collectionVariables.set(\"motdepasse\",\"Newman-\"+pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 302\",()=>pm.response.to.have.status(302));",
+                  "pm.test(\"Session ouverte\",()=>pm.expect(pm.response.headers.get(\"Location\")).to.equal(\"/\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Clarification",
           "request": {
             "method": "POST",

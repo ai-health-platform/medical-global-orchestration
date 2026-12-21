@@ -1,20 +1,53 @@
-import datetime, hashlib, json, subprocess, time, uuid, urllib.request, urllib.error, re
+import datetime, hashlib, http.cookiejar, json, subprocess, time, uuid, urllib.parse, urllib.request, urllib.error, re
 
 APPT = "Je voudrais un rendez-vous en cardiologie demain matin"
 FLU = "Quels sont les symptômes de la grippe ?"
 CAPITAL = "Quelle est la capitale de la France ?"
 FEVER = "J'ai de la fièvre et une toux depuis 2 jours"
 CHEST = "J'ai une douleur thoracique intense qui irradie dans le bras gauche"
-URL = "http://127.0.0.1:8003/api/v1/messages"
+BASE = "http://127.0.0.1:8003"
+URL = BASE + "/api/v1/messages"
 calls = []
 private = []
+# M3 exige une session : un compte fictif est créé une fois par exécution.
+opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+session = []
 
 
 def compose(*args):
     return subprocess.check_output(["docker","compose",*args], encoding="utf8",errors="replace")
 
 
+def login():
+    html = opener.open(BASE+"/inscription",timeout=40).read().decode()
+    token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"',html).group(1)
+    password = "E2e-" + uuid.uuid4().hex
+    form = dict(csrfmiddlewaretoken=token, username="e2e-"+uuid.uuid4().hex[:12],
+                password1=password, password2=password)
+    res = opener.open(urllib.request.Request(BASE+"/inscription",urllib.parse.urlencode(form).encode()),timeout=40)
+    assert res.geturl() == BASE+"/", "inscription refusée"
+    session.append(True)
+
+
+def unauthorized():
+    rid = "req-" + uuid.uuid4().hex[:8]
+    req = urllib.request.Request(URL,json.dumps({"message":FLU}).encode(),
+        {"Content-Type":"application/json", "X-Request-ID":rid})
+    try:
+        urllib.request.urlopen(req,timeout=40)
+        raise AssertionError("appel sans session accepté")
+    except urllib.error.HTTPError as res:
+        obj = json.loads(res.read().decode())
+        assert res.code == 401 and res.headers["X-Request-ID"] == rid == obj["request_id"]
+        assert obj["status"] == "error" and obj["error"]["code"] == "UNAUTHORIZED"
+        assert set(obj["error"]) == {"code","message","details","retryable"}
+    print(rid, 401, "UNAUTHORIZED sans session", flush=True)
+    calls.append((rid, "unauthorized"))
+
+
 def send(message=None, *, kind=None, code=200, rid=None, **params):
+    if not session:
+        login()
     rid = rid or "req-" + uuid.uuid4().hex[:8]
     if message:
         params.update(message=message)
@@ -24,7 +57,7 @@ def send(message=None, *, kind=None, code=200, rid=None, **params):
         {"Content-Type":"application/json", "X-Request-ID":rid})
     start = time.monotonic()
     try:
-        res = urllib.request.urlopen(req,timeout=40)
+        res = opener.open(req,timeout=40)
     except urllib.error.HTTPError as exc:
         res = exc
     raw = res.read().decode()
@@ -53,7 +86,7 @@ def trace():
     logs = {s:compose("logs","--no-color",s) for s in ("m1","m2","m3","m4")}
     for rid,kind in calls:
         expected = {"m3"}
-        if kind != "clarification":
+        if kind not in ("clarification", "unauthorized"):
             expected.update(("m4","m1" if kind=="appointment" else "m2"))
         seen = {s for s,log in logs.items() if rid in log}
         assert seen == expected, (rid, seen, expected)
@@ -65,6 +98,7 @@ def trace():
 
 
 def run():
+    unauthorized()
     d = send(APPT,kind="appointment")
     assert d["outcome"]=="needs_information" and "contact" in d["missing_fields"]
     # Un créneau libre dans le planning fictif, sans réinitialiser la base.
