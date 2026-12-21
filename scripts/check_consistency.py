@@ -24,6 +24,10 @@ def check(registry=False):
     assert [s for s,v in services.items() if v.get("ports")]==["m3"]
     port, = services["m3"]["ports"]
     assert int(port["published"])==port["target"]==8003 and port["host_ip"]=="127.0.0.1"
+    # Comptes et sessions de M3 : volume nommé dédié, jamais partagé avec la base de M1.
+    m3_volumes = [(v["type"],v["source"],v["target"]) for v in services["m3"].get("volumes",[])]
+    assert m3_volumes==[("volume","m3-accounts","/app/var")], m3_volumes
+    assert "storage" not in services["m3"]["networks"]
     env = {s:v["environment"] for s,v in services.items()}
     for i in range(1,5):
         name = f"m{i}"
