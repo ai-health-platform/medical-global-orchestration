@@ -27,7 +27,12 @@ def scan(name, data):
             issues.append((name,label))
 
 
+ghcr = "docker-compose.ghcr.yml" in os.environ.get("COMPOSE_FILE","")
 for repo in [ROOT]+[ROOT.parent/r for r in REPOS]:
+    if ghcr and not repo.exists():
+        # Mode GHCR : les sources ne sont pas sur le poste, seules les images publiées sont contrôlées plus bas.
+        print(repo.name,"absent en mode GHCR, sources non contrôlées")
+        continue
     files = sp.check_output(["git","ls-files","-z","--cached","--others","--exclude-standard"],cwd=repo).decode().split("\0")
     for file in filter(None,files):
         path = repo/file
