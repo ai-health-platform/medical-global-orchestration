@@ -1,0 +1,13 @@
+services:
+  m1:
+    build: !reset null
+    image: ghcr.io/ai-health-platform/medical_appointment_m1:${M1_TAG:-${GHCR_CHANNEL:-integration}}
+  m2:
+    build: !reset null
+    image: ghcr.io/ai-health-platform/medical_knowledge_service_m2:${M2_TAG:-${GHCR_CHANNEL:-integration}}
+  m3:
+    build: !reset null
+    image: ghcr.io/ai-health-platform/medical-platform-m3:${M3_TAG:-${GHCR_CHANNEL:-integration}}
+  m4:
+    build: !reset null
+    image: ghcr.io/ai-health-platform/medical_backend_orchestrator_m4:${M4_TAG:-${GHCR_CHANNEL:-integration}}

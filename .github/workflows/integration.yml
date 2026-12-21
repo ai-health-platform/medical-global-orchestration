@@ -1,0 +1,135 @@
+name: Intégration
+on:
+  workflow_dispatch:
+    inputs:
+      sources:
+        type: boolean
+        default: false
+        description: Also validate private source repositories
+  push:
+    branches: [main, integration/plateforme]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install openapi-spec-validator pyyaml
+      - run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml, json
+          from openapi_spec_validator import validate
+          paths = list(Path("contracts").glob("*/openapi.yaml"))
+          assert len(paths) == 4
+          for path in paths:
+              validate(yaml.safe_load(path.read_text(encoding="utf-8-sig")))
+          for path in Path("postman").glob("*.json"):
+              json.loads(path.read_text())
+          PY
+          docker compose --env-file .env.example config -q
+          docker compose --env-file .env.example -f docker-compose.yml -f docker-compose.ollama.yml config -q
+          docker compose --env-file .env.example -f docker-compose.yml -f docker-compose.sim.yml config -q
+          docker compose --env-file .env.example -f docker-compose.yml -f docker-compose.ghcr.yml config -q
+  registry:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: {contents: read, packages: read}
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.ghcr.yml
+      GHCR_CHANNEL: ${{ github.ref == 'refs/heads/main' && 'main' || 'integration' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - run: python scripts/up.py --ghcr
+      - run: python e2e/scenarios.py
+      - run: python e2e/faults.py
+      - run: python scripts/newman.py
+      - run: python scripts/smoke.py
+      - if: always()
+        run: |
+          docker logout ghcr.io
+          if [ -f .env ]; then docker compose down; fi
+  integration:
+    if: github.event_name == 'workflow_dispatch' && inputs.sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: medical-global-orchestration
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Vérifier les prérequis inter-dépôts
+        env:
+          READ_ACCESS: ${{ secrets.MEDICAL_REPOS_READ }}
+        run: |
+          if [ -z "$READ_ACCESS" ]; then
+            echo "::error::MEDICAL_REPOS_READ absent. Lecture des quatre dépôts privés nécessaire."
+            exit 1
+          fi
+          grep -E '^M[1-4]_REF=[a-zA-Z0-9./_-]+$' medical-global-orchestration/.env.example >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          repository: ai-health-platform/medical_appointment_M1
+          path: medical_appointment_M1
+          ref: ${{ env.M1_REF }}
+          token: ${{ secrets.MEDICAL_REPOS_READ }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ai-health-platform/medical_knowledge_service_M2
+          path: medical_knowledge_service_M2
+          ref: ${{ env.M2_REF }}
+          token: ${{ secrets.MEDICAL_REPOS_READ }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ai-health-platform/medical-platform-M3
+          path: medical-platform-M3
+          ref: ${{ env.M3_REF }}
+          token: ${{ secrets.MEDICAL_REPOS_READ }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ai-health-platform/medical_backend_orchestrator_M4
+          path: medical_backend_orchestrator_M4
+          ref: ${{ env.M4_REF }}
+          token: ${{ secrets.MEDICAL_REPOS_READ }}
+          persist-credentials: false
+      - name: Cohérence des contrats et du réseau
+        working-directory: medical-global-orchestration
+        run: |
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/medical-docker" >> "$GITHUB_ENV"
+          cp .env.example .env
+          python scripts/check_consistency.py
+          docker compose -f docker-compose.yml -f docker-compose.sim.yml config -q
+      - name: Démarrage et tests réels
+        working-directory: medical-global-orchestration
+        run: |
+          python scripts/up.py
+          python e2e/scenarios.py
+          python e2e/faults.py
+          python scripts/newman.py
+          python scripts/privacy.py
+          python scripts/smoke.py
+      - name: Arrêt des services du runner
+        if: always()
+        working-directory: medical-global-orchestration
+        run: if [ -f .env ]; then docker compose down; fi

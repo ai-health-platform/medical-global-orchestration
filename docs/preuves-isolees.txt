@@ -1,0 +1,12 @@
+[M1]
+Ran 76 tests in 8.501s
+OK
+[M2]
+Ran 183 tests in 7.846s
+OK
+[M3]
+Ran 25 tests in 0.105s
+OK
+[M4]
+Ran 99 tests in 0.679s
+OK

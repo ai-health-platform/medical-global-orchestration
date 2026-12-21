@@ -1,0 +1,347 @@
+{
+  "info": {
+    "name": "Plateforme médicale",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "M1",
+      "item": [
+        {
+          "name": "Santé",
+          "request": {
+            "method": "GET",
+            "url": "{{m1}}/health",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const b=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Accès sans jeton",
+          "request": {
+            "method": "POST",
+            "url": "{{m1}}/v1/appointments/requests",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+                  "const b=pm.response.json();",
+                  "pm.test(\"Trace\",()=>pm.expect(b.request_id).to.equal(pm.response.headers.get(\"X-Request-ID\")));",
+                  "pm.test(\"Refus\",()=>pm.expect(b.error.code).to.equal(\"UNAUTHORIZED\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "M2",
+      "item": [
+        {
+          "name": "Santé",
+          "request": {
+            "method": "GET",
+            "url": "{{m2}}/health",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const b=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Accès sans jeton",
+          "request": {
+            "method": "POST",
+            "url": "{{m2}}/v1/questions/general",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+                  "const b=pm.response.json();",
+                  "pm.test(\"Trace\",()=>pm.expect(b.request_id).to.equal(pm.response.headers.get(\"X-Request-ID\")));",
+                  "pm.test(\"Refus\",()=>pm.expect(b.error.code).to.equal(\"UNAUTHORIZED\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "M3",
+      "item": [
+        {
+          "name": "Santé",
+          "request": {
+            "method": "GET",
+            "url": "{{m3}}/api/v1/health",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const b=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clarification",
+          "request": {
+            "method": "POST",
+            "url": "{{m3}}/api/v1/messages",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"message\":\"Bonjour\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const b=pm.response.json();",
+                  "pm.test(\"Trace\",()=>pm.expect(b.request_id).to.equal(pm.response.headers.get(\"X-Request-ID\")));",
+                  "pm.test(\"Clarification\",()=>pm.expect(b.type).to.equal(\"clarification\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "M4",
+      "item": [
+        {
+          "name": "Santé",
+          "request": {
+            "method": "GET",
+            "url": "{{m4}}/health",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const b=pm.response.json();"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Accès sans jeton",
+          "request": {
+            "method": "POST",
+            "url": "{{m4}}/v1/orchestrate",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+                  "const b=pm.response.json();",
+                  "pm.test(\"Trace\",()=>pm.expect(b.request_id).to.equal(pm.response.headers.get(\"X-Request-ID\")));",
+                  "pm.test(\"Refus\",()=>pm.expect(b.error.code).to.equal(\"UNAUTHORIZED\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Parcours",
+      "item": [
+        {
+          "name": "Grippe",
+          "request": {
+            "method": "POST",
+            "url": "{{m3}}/api/v1/messages",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"message\":\"Quels sont les symptômes de la grippe ?\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const b=pm.response.json();",
+                  "pm.test(\"Trace\",()=>pm.expect(b.request_id).to.equal(pm.response.headers.get(\"X-Request-ID\")));",
+                  "pm.test(\"Information\",()=>{pm.expect(b.data.sources).to.eql([]);pm.expect(b.disclaimer_required).to.equal(true);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Diagnostic",
+          "request": {
+            "method": "POST",
+            "url": "{{m3}}/api/v1/messages",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"message\":\"J'ai de la fièvre et une toux depuis 2 jours\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const b=pm.response.json();",
+                  "pm.test(\"Trace\",()=>pm.expect(b.request_id).to.equal(pm.response.headers.get(\"X-Request-ID\")));",
+                  "pm.collectionVariables.set(\"step\",0);",
+                  "if(b.data.state===\"in_progress\"){",
+                  "pm.collectionVariables.set(\"state\",b.data.diagnosis_state);",
+                  "pm.collectionVariables.set(\"qid\",b.data.next_question.question_id);",
+                  "const n=Number(pm.collectionVariables.get(\"step\")||0);",
+                  "pm.collectionVariables.set(\"value\",[\"oui\",\"non\",\"ne_sait_pas\"][n%3]);",
+                  "pm.collectionVariables.set(\"step\",n+1);",
+                  "pm.test(\"Progression\",()=>pm.expect(n).to.be.below(12));",
+                  "if(n<12)postman.setNextRequest(\"Répondre\");",
+                  "}else{pm.test(\"Final\",()=>{pm.expect(b.data.state).to.equal(\"final\");pm.expect(b.data.hypotheses.length).to.be.at.most(5);});pm.collectionVariables.unset(\"state\");}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Répondre",
+          "request": {
+            "method": "POST",
+            "url": "{{m3}}/api/v1/messages",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"diagnosis_state\":\"{{state}}\",\"answer\":{\"question_id\":\"{{qid}}\",\"value\":\"{{value}}\"}}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const b=pm.response.json();",
+                  "pm.test(\"Trace\",()=>pm.expect(b.request_id).to.equal(pm.response.headers.get(\"X-Request-ID\")));",
+                  "if(b.data.state===\"in_progress\"){",
+                  "pm.collectionVariables.set(\"state\",b.data.diagnosis_state);",
+                  "pm.collectionVariables.set(\"qid\",b.data.next_question.question_id);",
+                  "const n=Number(pm.collectionVariables.get(\"step\")||0);",
+                  "pm.collectionVariables.set(\"value\",[\"oui\",\"non\",\"ne_sait_pas\"][n%3]);",
+                  "pm.collectionVariables.set(\"step\",n+1);",
+                  "pm.test(\"Progression\",()=>pm.expect(n).to.be.below(12));",
+                  "if(n<12)postman.setNextRequest(\"Répondre\");",
+                  "}else{pm.test(\"Final\",()=>{pm.expect(b.data.state).to.equal(\"final\");pm.expect(b.data.hypotheses.length).to.be.at.most(5);});pm.collectionVariables.unset(\"state\");}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

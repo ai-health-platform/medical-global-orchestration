@@ -1,0 +1,95 @@
+name: medical-integration
+x-check: &check
+  interval: 5s
+  timeout: 4s
+  retries: 36
+  start_period: 15s
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: m1
+      POSTGRES_DB: m1
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: [medical-data:/var/lib/postgresql/data]
+    networks: [storage]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "pg_isready", "-U", "m1"]
+  m1:
+    build: ../medical_appointment_M1
+    networks: [storage, appointments]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY_M1:?}
+      DJANGO_ALLOWED_HOSTS: m1,localhost,127.0.0.1
+      INTERNAL_TOKEN: ${TOKEN_41:?}
+      POSTGRES_HOST: db
+      POSTGRES_DB: m1
+      POSTGRES_USER: m1
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      IMPORT_FILE: /tmp/demo.xlsx
+    volumes: ["./scripts/fixture.py:/fixture.py:ro"]
+    entrypoint: ["sh","-ec","python /fixture.py /tmp/demo.xlsx && exec sh /app/docker-entrypoint.sh gunicorn config.wsgi:application --bind 0.0.0.0:8001 --workers 2"]
+    healthcheck:
+      <<: *check
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8001/health',timeout=3)"]
+  m2:
+    build: ../medical_knowledge_service_M2
+    networks: [knowledge]
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY_M2:?}
+      DJANGO_ALLOWED_HOSTS: m2,localhost,127.0.0.1
+      INTERNAL_TOKEN: ${TOKEN_42:?}
+      DIAGNOSIS_STATE_SECRET: ${DIAGNOSIS_STATE_SECRET:?}
+      LLM_BACKEND: ${LLM_BACKEND:-stub}
+      INDEX_DIR: /tmp/medical-index
+      EMBEDDING_BACKEND: hashing
+    healthcheck:
+      <<: *check
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8002/health',timeout=3)"]
+  m4:
+    build: ../medical_backend_orchestrator_M4
+    networks: [gateway, appointments, knowledge]
+    depends_on:
+      m1: {condition: service_healthy}
+      m2: {condition: service_healthy}
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY_M4:?}
+      DJANGO_ALLOWED_HOSTS: m4,localhost,127.0.0.1
+      INTERNAL_TOKEN: ${TOKEN_34:?}
+      M1_BASE_URL: http://m1:8001
+      M2_BASE_URL: http://m2:8002
+      M1_INTERNAL_TOKEN: ${TOKEN_41:?}
+      M2_INTERNAL_TOKEN: ${TOKEN_42:?}
+      M1_TIMEOUT_S: ${M1_TIMEOUT_S:-5}
+      M2_GENERAL_TIMEOUT_S: ${M2_GENERAL_TIMEOUT_S:-20}
+      M2_DIAGNOSIS_TIMEOUT_S: ${M2_DIAGNOSIS_TIMEOUT_S:-10}
+    healthcheck:
+      <<: *check
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8004/health',timeout=3)"]
+  m3:
+    build: ../medical-platform-M3
+    ports: ["127.0.0.1:8003:8003"]
+    networks: [front, gateway]
+    depends_on:
+      m4: {condition: service_healthy}
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY_M3:?}
+      DJANGO_ALLOWED_HOSTS: m3,localhost,127.0.0.1
+      M4_BASE_URL: http://m4:8004
+      M4_INTERNAL_TOKEN: ${TOKEN_34:?}
+      M4_TIMEOUT_S: ${M4_TIMEOUT_S:-30}
+      INTENT_BACKEND: ${INTENT_BACKEND:-stub}
+    healthcheck:
+      <<: *check
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8003/api/v1/health',timeout=3)"]
+networks:
+  front: {}
+  gateway: {internal: true}
+  appointments: {internal: true}
+  knowledge: {internal: true}
+  storage: {internal: true}
+volumes:
+  medical-data: {}
