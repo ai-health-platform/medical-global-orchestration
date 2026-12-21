@@ -1,0 +1,101 @@
+16 décembre 2026 — Après corrections
+[Django M2 et M3]
+Ran 185 tests in 10.112s
+OK
+Ran 29 tests in 0.100s
+OK
+[Validation locale complète, code 0]
+db healthy
+m1 healthy
+m2 healthy
+m4 healthy
+m3 healthy
+req-d4077c1e 200 answer 0.25 s
+req-0be13684 200 appointment 0.344 s
+req-b3384fe5 200 appointment 0.062 s
+req-db40e595 200 appointment 0.031 s
+req-bc3e6267 200 appointment 0.032 s
+req-bc3e6267 200 appointment 0.031 s
+req-cf196f64 200 appointment 0.062 s
+1/1b OK 12:00
+req-7d78c3ca 200 answer 0.016 s
+req-f6ddc2bc 200 answer 0.031 s
+2/3 OK
+req-0e5dc3c8 200 question 0.016 s
+req-b48bfaf0 400 INVALID_REQUEST 0.016 s
+req-f6c16afd 200 question 0.015 s
+req-74dc7a00 200 question 0.016 s
+req-6a03957d 200 question 0.015 s
+req-bf0e9fa1 200 question 0.0 s
+req-57868833 200 diagnosis 0.016 s
+4 OK 5 steps 5 hypotheses
+req-8916d9a8 200 diagnosis 0.016 s
+req-fa41a666 200 clarification 0.0 s
+5/6 OK
+req-cf198d3d 200 diagnosis 0.015 s
+req-ef0beeb6 200 diagnosis 0.032 s
+req-49f87904 200 question 0.015 s
+req-51307c68 200 question 0.0 s
+req-2c4349e6 200 clarification 0.0 s
+req-be6583ee 200 clarification 0.016 s
+req-4f88b2c4 200 clarification 0.0 s
+Priorité, variantes et refus OK
+req-0be13684 logs m1 m3 m4
+req-b3384fe5 logs m1 m3 m4
+req-db40e595 logs m1 m3 m4
+req-bc3e6267 logs m1 m3 m4
+req-bc3e6267 logs m1 m3 m4
+req-cf196f64 logs m1 m3 m4
+req-7d78c3ca logs m2 m3 m4
+req-f6ddc2bc logs m2 m3 m4
+req-0e5dc3c8 logs m2 m3 m4
+req-b48bfaf0 logs m2 m3 m4
+req-f6c16afd logs m2 m3 m4
+req-74dc7a00 logs m2 m3 m4
+req-6a03957d logs m2 m3 m4
+req-bf0e9fa1 logs m2 m3 m4
+req-57868833 logs m2 m3 m4
+req-8916d9a8 logs m2 m3 m4
+req-fa41a666 logs m3
+req-cf198d3d logs m2 m3 m4
+req-ef0beeb6 logs m2 m3 m4
+req-49f87904 logs m2 m3 m4
+req-51307c68 logs m2 m3 m4
+req-2c4349e6 logs m3
+req-be6583ee logs m3
+req-4f88b2c4 logs m3
+Trace OK, no question or state in logs
+Ports OK
+m1 live 401 OK
+m1 empty 401 OK
+m2 live 401 OK
+m2 empty 401 OK
+m4 live 401 OK
+m4 empty 401 OK
+req-8699e356 200 appointment 0.078 s
+req-41445d65 503 SERVICE_UNAVAILABLE 0.032 s
+m2 stopped, degraded, isolation OK
+req-29150285 502 INVALID_SERVICE_RESPONSE 0.063 s
+slow-c3848684 504 SERVICE_TIMEOUT 28.015 s
+m2 502, 504, attempts 2
+req-1176ae15 200 answer 0.031 s
+req-bfe88884 503 SERVICE_UNAVAILABLE 0.016 s
+m1 stopped, degraded, isolation OK
+req-a110d014 502 INVALID_SERVICE_RESPONSE 0.015 s
+slow-378c53b3 504 SERVICE_TIMEOUT 5.016 s
+m1 502, 504, attempts 1
+│                requests │                15 │                0 │
+│              assertions │                37 │                0 │
+Candidates 0
+db healthy
+m1 healthy
+m2 healthy
+m4 healthy
+m3 healthy
+req-4177576c 200 answer 0.063 s
+[Ollama local]
+req-f68632c3 200 answer 8.5 s
+req-4edbb0ea 200 answer 8.765 s
+req-57b48b61 200 answer 6.922 s
+req-e52f1dcc 200 answer 0.016 s
+3 réponses distinctes et repli hors domaine OK

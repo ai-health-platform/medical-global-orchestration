@@ -1,0 +1,170 @@
+[python scripts/up.py]
+db healthy
+m1 healthy
+m2 healthy
+m4 healthy
+m3 healthy
+req-e96c8ff6 200 answer 0.047 s
+OK contracts, hosts, links, ports, timeouts, networks
+[python e2e/scenarios.py]
+req-e1f408eb 200 appointment 0.094 s
+req-b3384fe5 200 appointment 0.015 s
+req-db40e595 200 appointment 0.032 s
+req-bc3e6267 200 appointment 0.047 s
+req-bc3e6267 200 appointment 0.015 s
+req-f01e2f3c 200 appointment 0.016 s
+1/1b OK 12:00
+req-a026bf44 200 answer 0.015 s
+req-f70cab0c 200 answer 0.032 s
+2/3 OK
+req-d0233312 200 question 0.0 s
+req-fc84a608 400 INVALID_REQUEST 0.031 s
+req-73899ecb 200 question 0.031 s
+req-8d674dd2 200 question 0.016 s
+req-79a93762 200 question 0.0 s
+req-b7c24d29 200 question 0.031 s
+req-7fd5f5f8 200 diagnosis 0.031 s
+4 OK 5 steps 5 hypotheses
+req-b3f93763 200 diagnosis 0.016 s
+req-6f37a1f2 200 clarification 0.0 s
+5/6 OK
+req-e1f408eb logs m1 m3 m4
+req-b3384fe5 logs m1 m3 m4
+req-db40e595 logs m1 m3 m4
+req-bc3e6267 logs m1 m3 m4
+req-bc3e6267 logs m1 m3 m4
+req-f01e2f3c logs m1 m3 m4
+req-a026bf44 logs m2 m3 m4
+req-f70cab0c logs m2 m3 m4
+req-d0233312 logs m2 m3 m4
+req-fc84a608 logs m2 m3 m4
+req-73899ecb logs m2 m3 m4
+req-8d674dd2 logs m2 m3 m4
+req-79a93762 logs m2 m3 m4
+req-b7c24d29 logs m2 m3 m4
+req-7fd5f5f8 logs m2 m3 m4
+req-b3f93763 logs m2 m3 m4
+req-6f37a1f2 logs m3
+Trace OK, no question or state in logs
+[python e2e/faults.py]
+Ports OK
+m1 live 401 OK
+m1 empty 401 OK
+m2 live 401 OK
+m2 empty 401 OK
+m4 live 401 OK
+m4 empty 401 OK
+req-17e505ad 200 appointment 0.063 s
+req-983928e1 503 SERVICE_UNAVAILABLE 0.016 s
+m2 stopped, degraded, isolation OK
+req-534ef605 502 INVALID_SERVICE_RESPONSE 0.016 s
+slow-8a4b2464 504 SERVICE_TIMEOUT 28.016 s
+m2 502, 504, attempts 2
+req-9b3d9938 200 answer 0.015 s
+req-70938a6e 503 SERVICE_UNAVAILABLE 0.031 s
+m1 stopped, degraded, isolation OK
+req-3ae49ddb 502 INVALID_SERVICE_RESPONSE 0.016 s
+slow-414ff918 504 SERVICE_TIMEOUT 5.016 s
+m1 502, 504, attempts 1
+[python scripts/newman.py]
+│                requests │               15 │                0 │
+│              assertions │               37 │                0 │
+│ total run duration: 449ms                                     │
+[python scripts/privacy.py]
+medical-global-orchestration files 23
+Known M1 fixture medical_appointment_M1/README.md
+Known M1 fixture medical_appointment_M1/tests/base.py
+Known M1 fixture medical_appointment_M1/tests/base.py
+Known M1 fixture medical_appointment_M1/tests/test_import.py
+Known M1 fixture medical_appointment_M1/tests/test_nlp.py
+medical_appointment_M1 files 71
+medical_knowledge_service_M2 files 100
+medical-platform-M3 files 69
+medical_backend_orchestrator_M4 files 40
+m1 image files 38
+m2 image files 91
+m3 image files 223
+m4 image files 66
+Candidates 0
+[python scripts/smoke.py]
+db healthy
+m1 healthy
+m2 healthy
+m4 healthy
+m3 healthy
+req-555f9748 200 answer 0.063 s
+
+[Relance complète par scripts/validate.py, code 0]
+db healthy
+m1 healthy
+m2 healthy
+m4 healthy
+m3 healthy
+req-25301ed6 200 answer 0.14 s
+req-dde7dd48 200 appointment 0.047 s
+req-b3384fe5 200 appointment 0.031 s
+req-db40e595 200 appointment 0.031 s
+req-bc3e6267 200 appointment 0.016 s
+req-bc3e6267 200 appointment 0.031 s
+req-dd964e29 200 appointment 0.016 s
+1/1b OK 12:00
+req-e10e0547 200 answer 0.015 s
+req-be09ab73 200 answer 0.016 s
+2/3 OK
+req-ece29a0b 200 question 0.031 s
+req-4ebf81d7 400 INVALID_REQUEST 0.032 s
+req-3fe254c3 200 question 0.0 s
+req-3a0164bf 200 question 0.015 s
+req-0f48b386 200 question 0.0 s
+req-2b4b6115 200 question 0.0 s
+req-8b6b9769 200 diagnosis 0.031 s
+4 OK 5 steps 5 hypotheses
+req-af59d187 200 diagnosis 0.016 s
+req-ce315ee8 200 clarification 0.015 s
+5/6 OK
+req-dde7dd48 logs m1 m3 m4
+req-b3384fe5 logs m1 m3 m4
+req-db40e595 logs m1 m3 m4
+req-bc3e6267 logs m1 m3 m4
+req-bc3e6267 logs m1 m3 m4
+req-dd964e29 logs m1 m3 m4
+req-e10e0547 logs m2 m3 m4
+req-be09ab73 logs m2 m3 m4
+req-ece29a0b logs m2 m3 m4
+req-4ebf81d7 logs m2 m3 m4
+req-3fe254c3 logs m2 m3 m4
+req-3a0164bf logs m2 m3 m4
+req-0f48b386 logs m2 m3 m4
+req-2b4b6115 logs m2 m3 m4
+req-8b6b9769 logs m2 m3 m4
+req-af59d187 logs m2 m3 m4
+req-ce315ee8 logs m3
+Trace OK, no question or state in logs
+Ports OK
+m1 live 401 OK
+m1 empty 401 OK
+m2 live 401 OK
+m2 empty 401 OK
+m4 live 401 OK
+m4 empty 401 OK
+req-f8064682 200 appointment 0.031 s
+req-9c724fa0 503 SERVICE_UNAVAILABLE 0.016 s
+m2 stopped, degraded, isolation OK
+req-eb300b80 502 INVALID_SERVICE_RESPONSE 0.016 s
+slow-dc0a0454 504 SERVICE_TIMEOUT 28.015 s
+m2 502, 504, attempts 2
+req-6c424ff9 200 answer 0.015 s
+req-93d7dccc 503 SERVICE_UNAVAILABLE 0.032 s
+m1 stopped, degraded, isolation OK
+req-1e859447 502 INVALID_SERVICE_RESPONSE 0.032 s
+slow-26a5ec3c 504 SERVICE_TIMEOUT 5.031 s
+m1 502, 504, attempts 1
+│                requests │               15 │                0 │
+│              assertions │               37 │                0 │
+Candidates 0
+db healthy
+m1 healthy
+m2 healthy
+m4 healthy
+m3 healthy
+req-fb147e39 200 answer 0.047 s
