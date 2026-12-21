@@ -17,3 +17,5 @@ Pour figer une sélection, définir M1_TAG, M2_TAG, M3_TAG et M4_TAG dans .env a
 Pour Ollama sur une pile GHCR, lancer `python scripts/ollama.py --ghcr` puis `python e2e/local_model.py`. Pour la qualification complète sur les images publiées, scénarios et pannes compris, lancer `python scripts/validate.py --ghcr`. Les scripts relancés pendant les pannes réutilisent alors les images GHCR au lieu de reconstruire depuis les sources.
 
 En cas de denied ou unauthorized, contrôler les droits de lecture et le login. En cas de manifest unknown, vérifier le tag dans la CI du service. Pour une construction depuis Git, utiliser le mode sans --ghcr, avec M1_REF correspondant à la branche locale.
+
+Option Groq (API cloud) : ajouter `GROQ_API_KEY=...` dans `.env`, puis démarrer avec `COMPOSE_FILE=docker-compose.yml;docker-compose.ghcr.yml;docker-compose.groq.yml` (séparateur `:` hors Windows) et lancer `python e2e/local_model.py`. Le modèle par défaut est `openai/gpt-oss-20b`, modifiable par `GROQ_MODEL`. Seul M2 sort vers Internet, et uniquement avec des données fictives.

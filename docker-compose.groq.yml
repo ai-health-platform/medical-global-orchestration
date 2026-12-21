@@ -1,0 +1,16 @@
+# Option Groq (API cloud compatible OpenAI). Seul M2 dispose d'un accès sortant, vers api.groq.com.
+# Clé à placer dans .env : GROQ_API_KEY=... (jamais dans un fichier suivi par Git).
+# Données fictives uniquement : les questions envoyées à M2 partent chez Groq.
+services:
+  m2:
+    networks: [knowledge, external_llm]
+    environment:
+      LLM_BACKEND: openai_compatible
+      LLM_BASE_URL: https://api.groq.com/openai/v1
+      LLM_API_KEY: ${GROQ_API_KEY:?GROQ_API_KEY manquante dans .env}
+      LLM_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
+      # Au-delà de 100 jetons, M2 n'impose pas la phrase courte. Marge pour le raisonnement des modèles gpt-oss.
+      LLM_MAX_TOKENS: ${GROQ_MAX_TOKENS:-800}
+      LLM_TIMEOUT_S: "17"
+networks:
+  external_llm: {}
