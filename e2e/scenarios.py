@@ -169,15 +169,23 @@ def run():
     unauthorized()
     d = send(APPT,kind="appointment")
     assert d["outcome"]=="needs_information" and "contact" in d["missing_fields"]
-    # Un créneau libre dans le planning fictif, sans réinitialiser la base.
-    params = dict(contact="test@example.invalid",patient_name="Patient fictif Test",doctor="Dr Demo 01")
-    for slot in ("11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30"):
-        params["preferred_time"] = slot
-        rid = "req-"+uuid.uuid4().hex[:8]  # unique par exécution : l'étape 6 doit voir un nouveau rendez-vous
-        d = send(APPT,kind="appointment",rid=rid,parameters=params)
-        if d["outcome"]=="confirmed":
+    # Un créneau libre du planning fictif, lu via M3 -> M4 -> M1, sans réinitialiser la base :
+    # les exécutions successives remplissent les journées, on prend donc le premier jour qui a encore de la place.
+    free = None
+    for ahead in range(1, 31):
+        day = (datetime.date.today()+datetime.timedelta(days=ahead)).isoformat()
+        status, raw, obj = call(opener,"GET","/api/v1/availability?date="+day)
+        assert status == 200, (status, raw[:200])
+        if obj["data"]["slots"]:
+            free = obj["data"]["slots"][0]
             break
-    assert d["outcome"]=="confirmed", d["outcome"]
+    assert free, "aucun créneau libre dans les 30 prochains jours du planning fictif"
+    slot = free["start"][11:16]
+    params = dict(contact="test@example.invalid",patient_name="Patient fictif Test",doctor=free["doctor"],
+                  specialty=free["specialty"],preferred_date=free["date"],preferred_time=slot)
+    rid = "req-"+uuid.uuid4().hex[:8]  # unique par exécution : l'étape 6 doit voir un nouveau rendez-vous
+    d = send(APPT,kind="appointment",rid=rid,parameters=params)
+    assert d["outcome"]=="confirmed", (d["outcome"], free)
     booked.update(d["appointment"])
     replay = send(APPT,kind="appointment",rid=rid,parameters=params)
     assert replay["appointment"]["id"] == d["appointment"]["id"]
