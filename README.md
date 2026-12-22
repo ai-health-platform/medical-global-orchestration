@@ -39,5 +39,6 @@ Si la pile a été démarrée avec `scripts/up.py --ghcr`, ajouter `--ghcr` : `p
 
 - [Architecture et configuration](docs/architecture.md)
 - [Procédures de test et dépannage](docs/runbook.md)
+- [Déployer Orya sur un serveur (HTTPS, Groq)](docs/deploiement.md)
 - [Rapport et preuves](docs/rapport-integration.md)
 - [Inventaire initial](docs/inventaire.md)

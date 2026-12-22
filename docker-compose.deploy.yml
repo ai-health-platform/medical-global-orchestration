@@ -1,0 +1,32 @@
+# Déploiement sur un serveur Linux : HTTPS automatique (Caddy + Let's Encrypt) devant M3.
+# M3 n'est plus publié sur 127.0.0.1:8003 ; seul le proxy écoute sur 80 et 443.
+# Utilisation : deploy/deployer.sh (voir docs/deploiement.md). À combiner avec
+# docker-compose.ghcr.yml (images publiées) et docker-compose.groq.yml (modèle de langue).
+services:
+  db: {restart: unless-stopped}
+  m1: {restart: unless-stopped}
+  m2: {restart: unless-stopped}
+  m4: {restart: unless-stopped}
+  m3:
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      DJANGO_ALLOWED_HOSTS: ${ORYA_DOMAIN:?ORYA_DOMAIN manquant dans .env},m3,localhost,127.0.0.1
+      CSRF_TRUSTED_ORIGINS: https://${ORYA_DOMAIN}
+      M3_HTTPS: "1"
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      m3: {condition: service_healthy}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    networks: [front]
+    environment:
+      ORYA_DOMAIN: ${ORYA_DOMAIN:?ORYA_DOMAIN manquant dans .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+volumes:
+  caddy-data: {}
+  caddy-config: {}
