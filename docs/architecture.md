@@ -13,7 +13,7 @@ Seul M3 publie 127.0.0.1:8003. Les quatre réseaux nommés sur le schéma sont i
 
 | Liaison | Hôte, chemin et délai | Variable M5 | Variable cliente | Réception |
 |---|---|---|---|---|
-| Navigateur vers M3 | localhost:8003/api/v1/messages, 40 s, après /connexion ou /inscription | M3_DEMO_USERNAME, M3_DEMO_PASSWORD (optionnels) | cookie de session | JSON, 401 sans session |
+| Navigateur vers M3 | localhost:8003/api/v1/messages et /api/v1/conversations, 40 s, après /connexion ou /inscription | M3_DEMO_USERNAME, M3_DEMO_PASSWORD (optionnels) | cookie de session | JSON, 401 sans session |
 | M3 vers M4 | M4_BASE_URL=http://m4:8004 puis /v1/orchestrate, M4_TIMEOUT_S=30 | TOKEN_34 | M4_INTERNAL_TOKEN | INTERNAL_TOKEN |
 | M4 vers M1 | M1_BASE_URL=http://m1:8001 puis /v1/appointments/requests, M1_TIMEOUT_S=5 | TOKEN_41 | M1_INTERNAL_TOKEN | INTERNAL_TOKEN |
 | M4 vers M2 | M2_BASE_URL=http://m2:8002 puis /v1/questions/general ou /v1/diagnosis/steps, M2_GENERAL_TIMEOUT_S=20, M2_DIAGNOSIS_TIMEOUT_S=10 | TOKEN_42 | M2_INTERNAL_TOKEN | INTERNAL_TOKEN |

@@ -10,23 +10,27 @@ URL = BASE + "/api/v1/messages"
 calls = []
 private = []
 # M3 exige une session : un compte fictif est créé une fois par exécution.
-opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+def browser():
+    return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+
+opener = browser()
 session = []
+last = {}
 
 
 def compose(*args):
     return subprocess.check_output(["docker","compose",*args], encoding="utf8",errors="replace")
 
 
-def login():
-    html = opener.open(BASE+"/inscription",timeout=40).read().decode()
+def login(op):
+    html = op.open(BASE+"/inscription",timeout=40).read().decode()
     token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"',html).group(1)
     password = "E2e-" + uuid.uuid4().hex
     form = dict(csrfmiddlewaretoken=token, username="e2e-"+uuid.uuid4().hex[:12],
                 password1=password, password2=password)
-    res = opener.open(urllib.request.Request(BASE+"/inscription",urllib.parse.urlencode(form).encode()),timeout=40)
+    res = op.open(urllib.request.Request(BASE+"/inscription",urllib.parse.urlencode(form).encode()),timeout=40)
     assert res.geturl() == BASE+"/", "inscription refusée"
-    session.append(True)
 
 
 def unauthorized():
@@ -47,7 +51,8 @@ def unauthorized():
 
 def send(message=None, *, kind=None, code=200, rid=None, **params):
     if not session:
-        login()
+        login(opener)
+        session.append(True)
     rid = rid or "req-" + uuid.uuid4().hex[:8]
     if message:
         params.update(message=message)
@@ -63,6 +68,7 @@ def send(message=None, *, kind=None, code=200, rid=None, **params):
     raw = res.read().decode()
     elapsed = time.monotonic()-start
     result = json.loads(raw)
+    last["conversation_id"] = result.get("conversation_id")
     print(rid, res.status, result.get("type",result.get("error",{}).get("code")),
           round(elapsed,3), "s", flush=True)
     assert elapsed < 40 and res.status == code and result["request_id"] == res.headers["X-Request-ID"] == rid
@@ -95,6 +101,47 @@ def trace():
         for phrase in private:
             assert phrase not in log and json.dumps(phrase)[1:-1] not in log
     print("Trace OK, no question or state in logs")
+
+
+def call(op, method, path):
+    try:
+        res = op.open(urllib.request.Request(BASE+path, method=method), timeout=40)
+    except urllib.error.HTTPError as exc:
+        res = exc
+    raw = res.read().decode()
+    return res.status, raw, json.loads(raw)
+
+
+def conversations():
+    # Historique du compte : enregistrement, lecture sans jeton de diagnostic, propriété, suppression.
+    send(FLU,kind="answer")
+    cid = last["conversation_id"]
+    assert cid
+    send(CAPITAL,kind="answer",conversation_id=cid)
+    assert last["conversation_id"] == cid
+    status, _, obj = call(opener,"GET","/api/v1/conversations")
+    assert status == 200 and obj["data"]["conversations"][0]["id"] == cid
+    status, _, obj = call(opener,"GET","/api/v1/conversations/"+cid)
+    messages = obj["data"]["messages"]
+    assert status == 200 and [m["role"] for m in messages] == ["user","assistant"]*2
+    assert messages[0]["content"]["text"] == FLU and messages[3]["type"] == "answer"
+    d = send(FEVER,kind="question")
+    did = last["conversation_id"]
+    assert did and did != cid
+    status, raw, obj = call(opener,"GET","/api/v1/conversations/"+did)
+    assert status == 200 and obj["data"]["messages"][1]["type"] == "question"
+    assert d["diagnosis_state"] not in raw and "diagnosis_state" not in raw
+    other = browser()
+    login(other)
+    for method in ("GET","DELETE"):
+        status, _, obj = call(other,method,"/api/v1/conversations/"+cid)
+        assert status == 404 and obj["error"]["code"] == "NOT_FOUND", (method, status)
+    status, _, obj = call(other,"GET","/api/v1/conversations")
+    assert status == 200 and obj["data"]["conversations"] == []
+    for item in (cid, did):
+        assert call(opener,"DELETE","/api/v1/conversations/"+item)[0] == 200
+        assert call(opener,"GET","/api/v1/conversations/"+item)[0] == 404
+    print("Historique OK : enregistrement, lecture, propriété, suppression")
 
 
 def run():
@@ -144,6 +191,7 @@ def run():
         send(phrase+" en cardiologie demain à 13h30 au nom de Test Gamma, contact gamma@example.invalid.",
              kind="clarification")
     print("Priorité, variantes et refus OK")
+    conversations()
     trace()
 
 
