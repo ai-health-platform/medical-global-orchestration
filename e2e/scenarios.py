@@ -144,6 +144,27 @@ def conversations():
     print("Historique OK : enregistrement, lecture, propriété, suppression")
 
 
+booked = {}
+
+
+def availability():
+    # Créneaux libres du formulaire de rendez-vous : M3 -> M4 -> M1, lecture seule, sans donnée patient.
+    day = booked.get("start", "")[:10] or (datetime.date.today()+datetime.timedelta(days=2)).isoformat()
+    status, raw, obj = call(opener,"GET","/api/v1/availability?date="+day+"&specialty=Cardiologie")
+    assert status == 200 and obj["status"] == "success", (status, raw[:200])
+    slots = obj["data"]["slots"]
+    assert all(set(s) == {"date","start","end","doctor","specialty"} and s["date"] == day
+               and s["specialty"] == "Cardiologie" for s in slots), slots[:2]
+    assert "patient" not in raw.lower() and "contact" not in raw
+    if booked:
+        taken = (booked["start"][11:16], booked["doctor"])
+        assert taken not in [(s["start"][11:16], s["doctor"]) for s in slots], "créneau réservé encore proposé"
+    status, _, obj = call(opener,"GET","/api/v1/availability?date=demain")
+    assert status == 400 and obj["error"]["code"] == "INVALID_REQUEST"
+    assert call(browser(),"GET","/api/v1/availability?date="+day)[0] == 401
+    print("Créneaux libres OK :", len(slots), "le", day, "sans le créneau réservé", flush=True)
+
+
 def run():
     unauthorized()
     d = send(APPT,kind="appointment")
@@ -157,6 +178,7 @@ def run():
         if d["outcome"]=="confirmed":
             break
     assert d["outcome"]=="confirmed", d["outcome"]
+    booked.update(d["appointment"])
     replay = send(APPT,kind="appointment",rid=rid,parameters=params)
     assert replay["appointment"]["id"] == d["appointment"]["id"]
     assert send(APPT,kind="appointment",parameters=params)["outcome"]=="slot_unavailable"
@@ -192,6 +214,7 @@ def run():
              kind="clarification")
     print("Priorité, variantes et refus OK")
     conversations()
+    availability()
     trace()
 
 
