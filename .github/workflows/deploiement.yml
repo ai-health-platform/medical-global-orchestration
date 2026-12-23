@@ -1,0 +1,36 @@
+name: Déploiement Orya
+# Renvoie la configuration (compose, Caddy, scripts) au serveur à chaque fusion sur main.
+# Les images M3 sont envoyées par la CI de M3 elle-même. Sans les secrets ORYA_*, rien n'est fait.
+on:
+  push:
+    branches: [main]
+    paths: [docker-compose*.yml, deploy/**, .env.example, .github/workflows/deploiement.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploiement-orya
+  cancel-in-progress: false
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    env:
+      ORYA_HOST: ${{ secrets.ORYA_HOST }}
+      ORYA_KNOWN_HOSTS: ${{ secrets.ORYA_KNOWN_HOSTS }}
+      ORYA_SSH_KEY: ${{ secrets.ORYA_SSH_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Envoyer la configuration au serveur
+        run: |
+          set -euo pipefail
+          if [ -z "$ORYA_SSH_KEY" ] || [ -z "$ORYA_HOST" ] || [ -z "$ORYA_KNOWN_HOSTS" ]; then
+            echo "Secrets ORYA_* absents : déploiement ignoré."; exit 0
+          fi
+          dir="$(mktemp -d)"; trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "$ORYA_SSH_KEY" > "$dir/cle"; chmod 600 "$dir/cle"
+          printf '%s\n' "$ORYA_KNOWN_HOSTS" > "$dir/known_hosts"
+          git archive --format=tar HEAD | gzip -6 \
+            | ssh -i "$dir/cle" -o IdentitiesOnly=yes -o UserKnownHostsFile="$dir/known_hosts" \
+                  -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 "$ORYA_HOST" config

@@ -69,6 +69,25 @@ Les conteneurs redémarrent seuls après un plantage ou un redémarrage du serve
 
 **Données conservées.** Les volumes Docker `orya_medical-data` (rendez-vous), `orya_m3-accounts` (comptes et conversations) et `orya_caddy-data` (certificats) survivent aux arrêts et aux mises à jour. N'utilisez jamais `docker compose down -v` ni `docker volume rm` sur ces volumes.
 
+### Déploiement automatique (GitHub Actions)
+
+Une fois configuré, chaque fusion dans `main` arrive seule sur le serveur, sans commande :
+
+- **M3** (interface, chatbot) : après les tests, la CI de M3 envoie l'image testée au serveur (`docker save | ssh`), qui relance la plateforme.
+- **M5** (compose, Caddy, scripts) : le workflow `Déploiement Orya` envoie la configuration (`git archive | ssh`) ; `.env` n'est jamais modifié.
+
+Aucun jeton GHCR n'est nécessaire sur le serveur. La CI se connecte avec une clé SSH dédiée, limitée par une commande forcée : elle ne peut lancer que `deploy/recevoir-ci.sh` (actions `image` ou `config`), qui n'accepte que des images `ghcr.io/ai-health-platform/*:main`.
+
+Mise en place (une seule fois) :
+
+1. Créer une clé dédiée sans phrase secrète : `ssh-keygen -t ed25519 -N "" -C orya-ci -f orya-ci`.
+2. Sur le serveur, ajouter à `~/.ssh/authorized_keys` la ligne
+   `command="/opt/orya/deploy/recevoir-ci.sh",restrict <contenu de orya-ci.pub>`.
+3. Dans les dépôts `medical-platform-M3` et `medical-global-orchestration`, créer les secrets Actions
+   `ORYA_HOST` (`azureuser@<ip>`), `ORYA_KNOWN_HOSTS` (sortie de `ssh-keyscan -t ed25519 <ip>`, vérifiée) et `ORYA_SSH_KEY` (contenu de `orya-ci`), puis supprimer le fichier `orya-ci` local.
+
+Pour révoquer l'accès de la CI : retirer la ligne `orya-ci` de `authorized_keys`. Sans ces secrets, les workflows ignorent simplement l'étape de déploiement. Les images M1, M2 et M4 se mettent toujours à jour à la main (transfert `docker save` ci-dessus).
+
 ## 4. Sécurité appliquée
 
 - HTTPS obligatoire : Caddy redirige HTTP vers HTTPS (308) et M3 envoie HSTS. Les cookies de session et CSRF sont `Secure`, `HttpOnly` pour la session, `SameSite=Lax`.
