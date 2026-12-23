@@ -26,7 +26,7 @@ main() {
       done < <(sed -n 's/^Loaded image: //p' <<<"$sortie")
       ;;
     config)
-      local tmp; tmp="$(mktemp -d)"
+      tmp="$(mktemp -d)"
       trap 'rm -rf "$tmp"' EXIT
       gunzip | tar -x -C "$tmp"
       [ -f "$tmp/deploy/deployer.sh" ] || { echo "ERREUR : archive de configuration invalide." >&2; exit 1; }
