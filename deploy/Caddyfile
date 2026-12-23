@@ -1,0 +1,10 @@
+# Caddy obtient et renouvelle seul le certificat HTTPS du domaine (ports 80 et 443 ouverts).
+# HTTP est redirigé vers HTTPS ; X-Forwarded-Proto est transmis à M3 (M3_HTTPS=1).
+{$ORYA_DOMAIN} {
+	encode zstd gzip
+	header {
+		-Server
+		X-Frame-Options DENY
+	}
+	reverse_proxy m3:8003
+}
