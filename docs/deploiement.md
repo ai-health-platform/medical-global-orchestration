@@ -36,6 +36,19 @@ Le premier certificat arrive en moins d'une minute une fois le DNS propagé. Ouv
 
 Ne versionnez jamais `.env`. Ne le copiez pas depuis votre PC : le serveur doit avoir ses propres secrets.
 
+### Sans accès à GHCR depuis le serveur
+
+Si `git clone` ou `docker login` sont refusés sur le serveur, copiez le projet et les images depuis un poste qui les possède déjà (PowerShell, clé SSH de la machine). Le script ne télécharge que les images absentes, donc PostgreSQL et Caddy ; il n'a pas besoin de `docker login`.
+
+```powershell
+git archive --format=tar.gz -o orya-projet.tar.gz main
+docker save ghcr.io/ai-health-platform/medical_appointment_m1:main ghcr.io/ai-health-platform/medical_knowledge_service_m2:main ghcr.io/ai-health-platform/medical-platform-m3:main ghcr.io/ai-health-platform/medical_backend_orchestrator_m4:main -o orya-images.tar
+scp -i orya_key.pem orya-projet.tar.gz orya-images.tar azureuser@<ip>:/tmp/
+ssh -i orya_key.pem azureuser@<ip> "tar -xzf /tmp/orya-projet.tar.gz -C /opt/orya && docker load -i /tmp/orya-images.tar && rm /tmp/orya-*"
+```
+
+Pour une mise à jour, refaites ces commandes puis `./deploy/deployer.sh` (sans `maj`).
+
 ## 3. Exploitation
 
 | Besoin | Commande (depuis `/opt/orya`) |
