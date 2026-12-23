@@ -9,8 +9,10 @@ services:
       LLM_BASE_URL: https://api.groq.com/openai/v1
       LLM_API_KEY: ${GROQ_API_KEY:?GROQ_API_KEY manquante dans .env}
       LLM_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
-      # Au-delà de 100 jetons, M2 n'impose pas la phrase courte. Marge pour le raisonnement des modèles gpt-oss.
-      LLM_MAX_TOKENS: ${GROQ_MAX_TOKENS:-800}
+      # Au-delà de 100 jetons, M2 n'impose pas la phrase courte. Les modèles gpt-oss comptent leur raisonnement
+      # dans cette limite ; une réponse coupée (finish_reason=length) est remplacée par le message de repli de M2.
+      # 800 coupait environ une réponse sur six ; les réponses complètes observées vont jusqu'à ~750 jetons.
+      LLM_MAX_TOKENS: ${GROQ_MAX_TOKENS:-2000}
       LLM_TIMEOUT_S: "17"
 networks:
   external_llm: {}
