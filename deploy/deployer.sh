@@ -65,8 +65,11 @@ fi
 
 # 2. Configuration, images et démarrage.
 docker compose config -q
-echo "Téléchargement des images..."
-if ! docker compose pull; then
+# Installation ou relance : seules les images absentes sont téléchargées (des images chargées
+# avec docker load suffisent, sans docker login). "maj" retélécharge toutes les images.
+policy=missing; [ "${1:-}" = maj ] && policy=always
+echo "Téléchargement des images ($policy)..."
+if ! docker compose pull --policy "$policy"; then
   echo "Les images d'ai-health-platform sont privées : connectez ce serveur à GHCR puis relancez :" >&2
   echo "  docker login ghcr.io -u <votre-compte-github>   (mot de passe : jeton avec read:packages)" >&2
   exit 1
