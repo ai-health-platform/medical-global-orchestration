@@ -1,7 +1,15 @@
-# Option Groq (API cloud compatible OpenAI). Seul M2 dispose d'un accès sortant, vers api.groq.com.
-# Clé à placer dans .env : GROQ_API_KEY=... (jamais dans un fichier suivi par Git).
-# Données fictives uniquement : les questions envoyées à M2 partent chez Groq.
+# Option Groq (API cloud compatible OpenAI). M2 (réponses) et M3 (compréhension des messages)
+# appellent api.groq.com. Clé à placer dans .env : GROQ_API_KEY=... (jamais dans un fichier suivi par Git).
+# Données fictives uniquement : les messages envoyés à M2 et M3 partent chez Groq.
 services:
+  m3:
+    # Le classifieur de M3 comprend le besoin du patient et répond aux simples discussions.
+    # Sans Groq (quota, panne), il revient de lui-même à la classification par mots-clés.
+    networks: [front, gateway, external_llm]
+    environment:
+      INTENT_BACKEND: groq
+      GROQ_API_KEY: ${GROQ_API_KEY:?GROQ_API_KEY manquante dans .env}
+      GROQ_CHAT_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
   m2:
     networks: [knowledge, external_llm]
     environment:
