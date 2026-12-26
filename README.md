@@ -11,7 +11,7 @@ Ce dépôt (M5) assemble les quatre services de la plateforme avec Docker Compos
 
 > **Démonstration universitaire, données fictives uniquement.** Orya ne pose aucun diagnostic et ne remplace pas un avis médical. Ne saisissez jamais de données de santé réelles.
 
-Démonstration en ligne : https://orya-pfa.southafricanorth.cloudapp.azure.com/
+Démonstration en ligne : https://orya.southafricanorth.cloudapp.azure.com/
 
 ## Architecture
 
